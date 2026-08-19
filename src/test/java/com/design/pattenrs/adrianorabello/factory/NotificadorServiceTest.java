@@ -18,8 +18,8 @@ public class NotificadorServiceTest {
         try (MockedConstruction<NotificadorEmail> mocked = Mockito.mockConstruction(NotificadorEmail.class)) {
             underTest.notificar(TipoNotificacao.EMAIL, mensagem);
             Assertions.assertEquals(1, mocked.constructed().size());
-            NotificadorEmail notificadorEmail = mocked.constructed().get(0);
-            Mockito.verify(notificadorEmail).enviarNotificacaoEmail(mensagem);
+            Notificador notificadorEmail = mocked.constructed().get(0);
+            Mockito.verify(notificadorEmail).notificar(mensagem);
         }
     }
 
@@ -30,8 +30,8 @@ public class NotificadorServiceTest {
         try (MockedConstruction<NotificadorSMS> mocked = Mockito.mockConstruction(NotificadorSMS.class)) {
             underTest.notificar(TipoNotificacao.SMS, mensagem);
             Assertions.assertEquals(1, mocked.constructed().size());
-            NotificadorSMS notificadorSMS = mocked.constructed().get(0);
-            Mockito.verify(notificadorSMS).enviarNotificacaoSMS(mensagem);
+            Notificador notificadorSMS = mocked.constructed().get(0);
+            Mockito.verify(notificadorSMS).notificar(mensagem);
         }
     }
 

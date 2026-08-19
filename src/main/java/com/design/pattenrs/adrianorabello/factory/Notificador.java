@@ -1,4 +1,4 @@
-package com.design.pattenrs.adrianorabello.factory.impl;
+package com.design.pattenrs.adrianorabello.factory;
 
 public interface Notificador {
 

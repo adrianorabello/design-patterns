@@ -1,26 +1,21 @@
-package com.design.pattenrs.adrianorabello.factory.impl;
+package com.design.pattenrs.adrianorabello.factory;
 
-
-import com.design.pattenrs.adrianorabello.factory.TipoNotificacao;
-import org.springframework.stereotype.Component;
-
-@Component
 public class NotificadorFactory {
 
-
-
-    public NotificadorFactory() {
+    public NotificadorFactory(){
 
     }
 
     public Notificador getNotificador(TipoNotificacao tipoNotificacao) {
+
         switch (tipoNotificacao) {
             case EMAIL:
-                return new NotificadorEmailImpl();
+                return  new NotificadorEmail();
             case SMS:
-                return new NotificadorSMSImpl();
+               return new NotificadorSMS();
             default:
                 throw new IllegalArgumentException(String.format("Tipo de notificacao %s nao suportado", tipoNotificacao));
         }
+
     }
 }
