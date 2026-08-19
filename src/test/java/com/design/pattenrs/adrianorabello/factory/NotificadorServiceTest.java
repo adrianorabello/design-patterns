@@ -18,8 +18,8 @@ public class NotificadorServiceTest {
         try (MockedConstruction<NotificadorEmail> mocked = Mockito.mockConstruction(NotificadorEmail.class)) {
             underTest.notificar(TipoNotificacao.EMAIL, mensagem);
             Assertions.assertEquals(1, mocked.constructed().size());
-            Notificador notificadorEmail = mocked.constructed().get(0);
-            Mockito.verify(notificadorEmail).notificar(mensagem);
+            NotificadorEmail notificadorEmail = mocked.constructed().get(0);
+            Mockito.verify(notificadorEmail).notificarEmail(mensagem);
         }
     }
 
@@ -30,8 +30,8 @@ public class NotificadorServiceTest {
         try (MockedConstruction<NotificadorSMS> mocked = Mockito.mockConstruction(NotificadorSMS.class)) {
             underTest.notificar(TipoNotificacao.SMS, mensagem);
             Assertions.assertEquals(1, mocked.constructed().size());
-            Notificador notificadorSMS = mocked.constructed().get(0);
-            Mockito.verify(notificadorSMS).notificar(mensagem);
+            NotificadorSMS notificadorSMS = mocked.constructed().get(0);
+            Mockito.verify(notificadorSMS).notificarSMS(mensagem);
         }
     }
 
@@ -39,7 +39,7 @@ public class NotificadorServiceTest {
     void deveraLancarExcecaoQuandoTipoNaoSuportado() {
         String mensagem = "Ola mundo";
         IllegalArgumentException excecao = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> underTest.notificar(TipoNotificacao.PUSH, mensagem));
+                () -> underTest.notificar(TipoNotificacao.valueOf("PUSH"), mensagem));
         Assertions.assertEquals("Tipo de notificacao PUSH nao suportado", excecao.getMessage());
     }
 

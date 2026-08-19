@@ -1,10 +1,10 @@
 package com.design.pattenrs.adrianorabello.factory;
 
 
-public class NotificadorEmail implements Notificador {
+public class NotificadorEmail {
 
-    @Override
-    public void notificar( String mensagem) {
-        System.out.println("Enviando notificacao por email: " + mensagem);
+
+    public void notificarEmail(String mensagem) {
+        System.out.println("Enviando email: " + mensagem);
     }
 }

@@ -1,12 +1,12 @@
 package com.design.pattenrs.adrianorabello.factory;
 
 
-public class NotificadorSMS implements  Notificador{
+public class NotificadorSMS {
 
-
-    @Override
-    public void notificar(String mensagem) {
-        System.out.println(String.format("Enviando notificacao por SMS: %s", mensagem));
+    public void notificarSMS(String mensagem) {
+        System.out.println("Enviando SMS: " + mensagem);
     }
+
+
 }
 
