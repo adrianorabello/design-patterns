@@ -38,6 +38,30 @@ NotificadorEmail  (o service nunca soube que era essa classe)
 
 ---
 
+## Pacote `factory.antes` — o ponto de partida
+
+O subpacote `antes/` guarda a versão **errada de propósito**, usada na gravação para
+mostrar de onde a refatoração parte. Ele é autocontido: tem o próprio `TipoNotificacao`,
+nenhuma anotação do Spring (logo, nenhum bean) e nenhuma dependência do pacote refatorado.
+
+```text
+factory/antes/
+├── TipoNotificacao.java              enum próprio, com PUSH comentado
+├── NotificadorEmail.java             sem interface, método enviarNotificacaoEmail
+├── NotificadorSMS.java               sem interface, método enviarNotificacaoSMS
+├── NotificadorService.java           o switch com "new" dentro
+└── DemoAntes.java                    main() para rodar a demonstração ao vivo
+```
+
+O enum é duplicado de propósito: durante o vídeo você adiciona `PUSH` para demonstrar a
+falha silenciosa, e um enum compartilhado quebraria o `NotificadorFactorySpringTest` no
+meio da gravação.
+
+`NotificadorServiceAntesTest` acompanha o pacote e passa — ele existe para mostrar que,
+sem a factory, testar exige `Mockito.mockConstruction` para interceptar o operador `new`.
+
+---
+
 ## Refatoração aplicada
 
 O ponto de partida era um `NotificadorService` que decidia e enviava ao mesmo tempo,
