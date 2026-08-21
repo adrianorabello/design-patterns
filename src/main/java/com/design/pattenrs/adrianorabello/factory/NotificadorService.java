@@ -1,27 +1,18 @@
 package com.design.pattenrs.adrianorabello.factory;
 
+import org.springframework.stereotype.Service;
 
+@Service
 public class NotificadorService {
 
+    private final NotificadorFactory notificadorFactory;
 
-
-    public NotificadorService() {
-
+    public NotificadorService(NotificadorFactory notificadorFactory) {
+        this.notificadorFactory = notificadorFactory;
     }
 
-
     public void notificar(TipoNotificacao tipoNotificacao, String mensagem) {
-        switch (tipoNotificacao) {
-            case EMAIL:
-                NotificadorEmail notificadorEmail = new NotificadorEmail();
-                notificadorEmail.notificarEmail(mensagem);
-                break;
-            case SMS:
-                NotificadorSMS notificadorSMS = new NotificadorSMS();
-                notificadorSMS.notificarSMS(mensagem);
-                break;
-            default:
-                throw new IllegalArgumentException("Tipo de notificacao " + tipoNotificacao + " nao suportado");
-        }
+        Notificador notificador = notificadorFactory.criarNotificador(tipoNotificacao);
+        notificador.notificar(mensagem);
     }
 }

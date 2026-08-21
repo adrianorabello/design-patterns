@@ -1,47 +1,38 @@
 package com.design.pattenrs.adrianorabello.factory;
 
-import org.junit.jupiter.api.Assertions;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 
+class NotificadorServiceTest {
 
-public class NotificadorServiceTest {
-
-
-    private final NotificadorService underTest = new NotificadorService();
-
-
-    @Test
-    void deveraEnviarNotificacaoEmail() {
-        String mensagem = "Ola mundo";
-        try (MockedConstruction<NotificadorEmail> mocked = Mockito.mockConstruction(NotificadorEmail.class)) {
-            underTest.notificar(TipoNotificacao.EMAIL, mensagem);
-            Assertions.assertEquals(1, mocked.constructed().size());
-            NotificadorEmail notificadorEmail = mocked.constructed().get(0);
-            Mockito.verify(notificadorEmail).notificarEmail(mensagem);
-        }
-    }
-
+    private final NotificadorFactory notificadorFactory = Mockito.mock(NotificadorFactory.class);
+    private final Notificador notificador = Mockito.mock(Notificador.class);
+    private final NotificadorService underTest = new NotificadorService(notificadorFactory);
 
     @Test
-    void deveraEnviarNotificacaoSMS() {
-        String mensagem = "Ola mundo";
-        try (MockedConstruction<NotificadorSMS> mocked = Mockito.mockConstruction(NotificadorSMS.class)) {
-            underTest.notificar(TipoNotificacao.SMS, mensagem);
-            Assertions.assertEquals(1, mocked.constructed().size());
-            NotificadorSMS notificadorSMS = mocked.constructed().get(0);
-            Mockito.verify(notificadorSMS).notificarSMS(mensagem);
-        }
+    void deveraDelegarAMensagemAoNotificadorDeEmail() {
+        Mockito.when(notificadorFactory.criarNotificador(TipoNotificacao.EMAIL)).thenReturn(notificador);
+        underTest.notificar(TipoNotificacao.EMAIL, "Ola mundo");
+        Mockito.verify(notificador).notificar("Ola mundo");
     }
 
     @Test
-    void deveraLancarExcecaoQuandoTipoNaoSuportado() {
-        String mensagem = "Ola mundo";
-        IllegalArgumentException excecao = Assertions.assertThrows(IllegalArgumentException.class,
-                () -> underTest.notificar(TipoNotificacao.valueOf("PUSH"), mensagem));
-        Assertions.assertEquals("Tipo de notificacao PUSH nao suportado", excecao.getMessage());
+    void deveraDelegarAMensagemAoNotificadorDeSMS() {
+        Mockito.when(notificadorFactory.criarNotificador(TipoNotificacao.SMS)).thenReturn(notificador);
+        underTest.notificar(TipoNotificacao.SMS, "Ola mundo");
+        Mockito.verify(notificador).notificar("Ola mundo");
     }
 
+    @Test
+    void deveraPropagarOErroQuandoAFactoryNaoResolveOTipo() {
+        Mockito.when(notificadorFactory.criarNotificador(TipoNotificacao.SMS))
+                .thenThrow(new IllegalArgumentException("Nenhum notificador para o tipo SMS"));
 
+        assertThatThrownBy(() -> underTest.notificar(TipoNotificacao.SMS, "Ola mundo"))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        Mockito.verifyNoInteractions(notificador);
+    }
 }

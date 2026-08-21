@@ -1,10 +1,21 @@
 package com.design.pattenrs.adrianorabello.factory;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
 
-public class NotificadorEmail {
+@Component
+public class NotificadorEmail implements Notificador {
 
+    private static final Logger log = LoggerFactory.getLogger(NotificadorEmail.class);
 
-    public void notificarEmail(String mensagem) {
-        System.out.println("Enviando email: " + mensagem);
+    @Override
+    public TipoNotificacao tipo() {
+        return TipoNotificacao.EMAIL;
+    }
+
+    @Override
+    public void notificar(String mensagem) {
+        log.info("Enviando notificação por email: {}", mensagem);
     }
 }
