@@ -1,49 +1,37 @@
 package com.design.pattenrs.adrianorabello.factory;
 
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedConstruction;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-/**
- * O teste do estado inicial — ele passa, e é exatamente esse o problema.
- *
- * <p>Para testar o service é preciso interceptar o operador {@code new} com
- * {@link Mockito#mockConstruction}. Precisar desse recurso já é o sintoma do
- * acoplamento: o teste afirma <b>que o service chamou {@code new}</b>, que é um
- * detalhe de implementação. Trocar a instanciação por um cache, um bean ou uma
- * factory quebra o teste sem que o comportamento observável mude.
- *
- * <p>Depois da refatoração isso vira um {@code Mockito.mock(Notificador.class)}
- * comum, e o teste passa a falar de comportamento em vez de construção.
- */
+@ExtendWith(MockitoExtension.class)
 class NotificadorServiceTest {
 
-    private final NotificadorService underTest = new NotificadorService();
+
+    @InjectMocks
+    private NotificadorService notificadorService;
+
+    @Mock
+    private NotificadorEmail notificadorEmail;
+
+    @Mock
+    private NotificadorSMS notificadorSMS;
+
 
     @Test
     void deveraEnviarNotificacaoPorEmail() {
-
-        try (MockedConstruction<NotificadorEmail> mocked =
-                     Mockito.mockConstruction(NotificadorEmail.class)) {
-
-            underTest.notificar(TipoNotificacao.EMAIL, "Ola mundo");
-
-            Assertions.assertEquals(1, mocked.constructed().size());
-            Mockito.verify(mocked.constructed().get(0)).enviarNotificacaoEmail("Ola mundo");
-        }
+        notificadorService.notificar(TipoNotificacao.EMAIL, "Ola mundo");
+        Mockito.verify(notificadorEmail).enviarNotificacaoEmail("Ola mundo");
+        Mockito.verifyNoInteractions(notificadorSMS);
     }
 
     @Test
     void deveraEnviarNotificacaoPorSMS() {
-
-        try (MockedConstruction<NotificadorSMS> mocked =
-                     Mockito.mockConstruction(NotificadorSMS.class)) {
-
-            underTest.notificar(TipoNotificacao.SMS, "Ola mundo");
-
-            Assertions.assertEquals(1, mocked.constructed().size());
-            Mockito.verify(mocked.constructed().get(0)).enviarNotificacaoSMS("Ola mundo");
-        }
+        notificadorService.notificar(TipoNotificacao.SMS, "Ola mundo");
+        Mockito.verify(notificadorSMS).enviarNotificacaoSMS("Ola mundo");
+        Mockito.verifyNoInteractions(notificadorEmail);
     }
 }

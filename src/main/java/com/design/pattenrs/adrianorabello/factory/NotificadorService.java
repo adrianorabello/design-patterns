@@ -1,19 +1,25 @@
 package com.design.pattenrs.adrianorabello.factory;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class NotificadorService {
 
-    public NotificadorService() {
+    private final NotificadorEmail notificadorEmail;
+    private final NotificadorSMS notificadorSMS;
+
+    public NotificadorService(NotificadorEmail notificadorEmail, NotificadorSMS notificadorSMS) {
+        this.notificadorEmail = notificadorEmail;
+        this.notificadorSMS = notificadorSMS;
     }
 
     public void notificar(TipoNotificacao tipoNotificacao, String mensagem) {
 
         switch (tipoNotificacao) {
             case EMAIL:
-                NotificadorEmail notificadorEmail = new NotificadorEmail();
                 notificadorEmail.enviarNotificacaoEmail(mensagem);
                 break;
             case SMS:
-                NotificadorSMS notificadorSMS = new NotificadorSMS();
                 notificadorSMS.enviarNotificacaoSMS(mensagem);
                 break;
         }
