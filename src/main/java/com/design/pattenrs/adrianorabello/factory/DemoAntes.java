@@ -1,13 +1,11 @@
-package com.design.pattenrs.adrianorabello.factory.antes;
+package com.design.pattenrs.adrianorabello.factory;
 
 /**
- * Roteiro executável do "antes". Rode com:
+ * Roteiro executável do estado inicial. Rode pelo botão de run da IDE, ou:
  *
  * <pre>
- * ./mvnw compile exec:java -Dexec.mainClass=com.design.pattenrs.adrianorabello.factory.antes.DemoAntes
+ * ./mvnw compile exec:java -Dexec.mainClass=com.design.pattenrs.adrianorabello.factory.DemoAntes
  * </pre>
- *
- * <p>Ou simplesmente pelo botão de run da IDE.
  */
 public class DemoAntes {
 

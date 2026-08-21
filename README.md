@@ -10,9 +10,38 @@ Este documento aqui é a parte técnica: **o que o código faz e por que ele est
 - **Spring Boot:** 4.1.0
 - **Testes:** JUnit 5 + Mockito
 
+> ### ⚠️ Este branch está no estado *antes* da refatoração, de propósito
+>
+> O pacote `factory` guarda hoje o **ponto de partida do vídeo**: sem interface, sem
+> factory, com o `switch` dando `new` dentro do service. É desse código que a gravação
+> parte.
+>
+> A **versão refatorada completa** — interface, factory com registro automático e os
+> 9 testes — está preservada no commit `c068c9f`:
+>
+> ```bash
+> git show c068c9f --stat          # o que mudou
+> git checkout c068c9f -- src/     # trazer o "depois" de volta
+> ```
+>
+> Todo o resto deste documento descreve **o destino** da refatoração, não o código atual.
+
 ---
 
 ## Estrutura — pacote `factory`
+
+Estado atual (o "antes"):
+
+```text
+factory/
+├── TipoNotificacao.java      enum: EMAIL, SMS (+ PUSH comentado)
+├── NotificadorEmail.java     sem interface, método enviarNotificacaoEmail
+├── NotificadorSMS.java       sem interface, método enviarNotificacaoSMS
+├── NotificadorService.java   o switch com "new" dentro
+└── DemoAntes.java            main() para rodar a demonstração ao vivo
+```
+
+Estado ao final da refatoração (commit `c068c9f`):
 
 ```text
 factory/
@@ -38,27 +67,25 @@ NotificadorEmail  (o service nunca soube que era essa classe)
 
 ---
 
-## Pacote `factory.antes` — o ponto de partida
+## Rodando o "antes" na gravação
 
-O subpacote `antes/` guarda a versão **errada de propósito**, usada na gravação para
-mostrar de onde a refatoração parte. Ele é autocontido: tem o próprio `TipoNotificacao`,
-nenhuma anotação do Spring (logo, nenhum bean) e nenhuma dependência do pacote refatorado.
-
-```text
-factory/antes/
-├── TipoNotificacao.java              enum próprio, com PUSH comentado
-├── NotificadorEmail.java             sem interface, método enviarNotificacaoEmail
-├── NotificadorSMS.java               sem interface, método enviarNotificacaoSMS
-├── NotificadorService.java           o switch com "new" dentro
-└── DemoAntes.java                    main() para rodar a demonstração ao vivo
+```bash
+./mvnw compile exec:java -Dexec.mainClass=com.design.pattenrs.adrianorabello.factory.DemoAntes
 ```
 
-O enum é duplicado de propósito: durante o vídeo você adiciona `PUSH` para demonstrar a
-falha silenciosa, e um enum compartilhado quebraria o `NotificadorFactorySpringTest` no
-meio da gravação.
+```text
+Enviando notificação por email: Seu pedido foi aprovado
+Enviando notificação por SMS: Seu pedido foi aprovado
+```
 
-`NotificadorServiceAntesTest` acompanha o pacote e passa — ele existe para mostrar que,
-sem a factory, testar exige `Mockito.mockConstruction` para interceptar o operador `new`.
+**O momento da falha silenciosa:** descomente `, PUSH` no `TipoNotificacao`, descomente a
+última linha do `DemoAntes` e rode de novo. O código compila, executa, não imprime a
+terceira linha e não lança exceção nenhuma. A mensagem sumiu — e o compilador não avisou,
+porque `switch` em statement não exige exaustividade.
+
+`NotificadorServiceTest` passa nesse estado, e é esse o incômodo: para testar o service é
+preciso `Mockito.mockConstruction` interceptando o operador `new`. Precisar desse recurso
+já é o sintoma do acoplamento.
 
 ---
 
@@ -300,7 +327,7 @@ reclama se você fizer o passo 1 e esquecer o passo 2.
 ## Rodando
 
 ```bash
-./mvnw test          # 9 testes
+./mvnw test          # 2 testes no estado atual; 9 depois da refatoração
 ./mvnw spring-boot:run
 ```
 
