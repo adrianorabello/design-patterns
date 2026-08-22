@@ -121,31 +121,31 @@ Te vejo lá.
 
 ## Diagrama animado
 
-O diagrama que ilustra o padrão aplicado é uma cena [Motion Canvas](https://motioncanvas.io), em `observer/` na raiz do repositório (fora do `src`, é um projeto Node separado).
+O diagrama que ilustra o padrão aplicado é uma cena [Motion Canvas](https://motioncanvas.io), em `apresentacoes/src/observer/` na raiz do repositório (fora do `src` do Java, é um projeto Node separado). O `apresentacoes/` guarda uma pasta por padrão — cada uma vira uma rota no editor.
 
 ### Rodar
 
 ```bash
-cd observer
+cd apresentacoes
 npm install   # só na primeira vez
 npm start
 ```
 
-Abre em **http://localhost:9000**. Com o editor aberto:
+Abre em **http://localhost:9000/observer**. Com o editor aberto:
 
 - `espaço` — play/pause
 - `shift + espaço` — toca em loop
 - arraste o cursor da timeline pra pular direto pra um ato
 
-Hot reload ativo: salvou `src/scenes/observer.tsx`, o navegador atualiza sozinho.
+Hot reload ativo: salvou `src/observer/scenes/observer.tsx`, o navegador atualiza sozinho.
 
 ### Exportar o vídeo
 
-Aba **Rendering**, no painel da direita. O plugin `@motion-canvas/ffmpeg` já está configurado, então dá pra sair direto em `.mp4`. O arquivo cai em `observer/output/`.
+Aba **Rendering**, no painel da direita. O plugin `@motion-canvas/ffmpeg` já está configurado, então dá pra sair direto em `.mp4`. O arquivo cai em `apresentacoes/output/`.
 
 ### O que a cena mostra
 
-Cinco atos, em `observer/src/scenes/observer.tsx`. Os atos 2 a 5 respondem, na ordem, aos quatro problemas narrados acima:
+Cinco atos, em `apresentacoes/src/observer/scenes/observer.tsx`. Os atos 2 a 5 respondem, na ordem, aos quatro problemas narrados acima:
 
 | Ato | Conteúdo | Responde a |
 |---|---|---|
