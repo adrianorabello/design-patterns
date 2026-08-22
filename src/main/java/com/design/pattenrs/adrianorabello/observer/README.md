@@ -161,4 +161,44 @@ O ritmo hoje é `waitFor()` com tempos fixos. Na hora de gravar, troque por `wai
 
 ### Nomes usados no diagrama
 
-A cena assume o desenho `Pedido` → `PedidoPago` → `PedidoPagoPublisher` → `PedidoPagoObserver`. O código Java do `depois` ainda não existe — quando existir, vale conferir se os nomes batem com os das caixas.
+As caixas da cena batem com o código de `observer/depois/pedido`: `Pedido` → `PedidoPago` → `PedidoPagoPublisher` → `PedidoPagoObserver`. Se renomear no Java, renomeie na cena também.
+
+---
+
+## O código do "depois"
+
+`observer/depois/pedido`, espelhando os mesmos pacotes do `antes`:
+
+```
+dominio/modelo/          Pedido, StatusPedido        — idênticos ao antes: o domínio não mudou
+dominio/evento/          PedidoPago                  — o fato, agora explícito
+                         PedidoPagoObserver          — o contrato de quem se interessa
+                         PedidoPagoPublisher         — guarda os inscritos e anuncia
+aplicacao/               PedidoApplicationService    — uma dependência só: o publisher
+infraestrutura/          NotificacaoObserver, EstoqueObserver,
+                         AuditoriaObserver, NotaFiscalObserver
+configuracao/            ConfiguracaoDoPedido        — o único lugar que muda ao entrar um novo interessado
+```
+
+### O antes e o depois, lado a lado
+
+| | Antes | Depois |
+|---|---|---|
+| Dependências no construtor | 3, e crescendo | 1, e estável |
+| Mocks no teste do serviço | 3 | 1 |
+| Custo de um novo interessado | classe + construtor + quem instancia + teste | um arquivo novo + uma linha na composição |
+| Auditoria fora do ar | derruba o pagamento | fica contida no observador |
+| O fato "pedido pago" | implícito na ordem das linhas | `PedidoPago`, um tipo de verdade |
+
+### Onde cada promessa do vídeo virou teste
+
+- **Extensão sem modificação** — `NotaFiscalObserver` existe e não aparece em `PedidoApplicationServiceTest`.
+- **Testes focados** — `PedidoApplicationServiceTest` verifica só que o fato foi anunciado; quem reage é problema do `PedidoPagoPublisherTest`.
+- **Isolamento de falha** — `observadorQueFalhaNaoImpedeOsDemais` e `observadorQueFalhaNaoDerrubaOFluxoPrincipal`.
+- **Domínio intacto** — o `PedidoTest` do `depois` é cópia literal do `antes`.
+
+### Rodar os testes
+
+```bash
+./mvnw test
+```
