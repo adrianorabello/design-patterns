@@ -5,23 +5,14 @@ import org.springframework.stereotype.Service;
 @Service
 public class NotificadorService {
 
-    private final NotificadorEmail notificadorEmail;
-    private final NotificadorSMS notificadorSMS;
+private final NotificadorFactory notificadorFactory;
 
-    public NotificadorService(NotificadorEmail notificadorEmail, NotificadorSMS notificadorSMS) {
-        this.notificadorEmail = notificadorEmail;
-        this.notificadorSMS = notificadorSMS;
+    public NotificadorService(NotificadorFactory notificadorFactory) {
+        this.notificadorFactory = notificadorFactory;
     }
 
     public void notificar(TipoNotificacao tipoNotificacao, String mensagem) {
-
-        switch (tipoNotificacao) {
-            case EMAIL:
-                notificadorEmail.enviarNotificacaoEmail(mensagem);
-                break;
-            case SMS:
-                notificadorSMS.enviarNotificacaoSMS(mensagem);
-                break;
-        }
+        Notificador notificador = notificadorFactory.criarNotificador(tipoNotificacao);
+        notificador.notificar(mensagem);
     }
 }

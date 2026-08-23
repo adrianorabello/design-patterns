@@ -7,31 +7,37 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-@ExtendWith(MockitoExtension.class)
+import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+
 class NotificadorServiceTest {
 
-
-    @InjectMocks
-    private NotificadorService notificadorService;
-
-    @Mock
-    private NotificadorEmail notificadorEmail;
-
-    @Mock
-    private NotificadorSMS notificadorSMS;
-
+    private final NotificadorFactory notificadorFactory = Mockito.mock(NotificadorFactory.class);
+    private final Notificador notificador = Mockito.mock(Notificador.class);
+    private final NotificadorService underTest = new NotificadorService(notificadorFactory);
 
     @Test
-    void deveraEnviarNotificacaoPorEmail() {
-        notificadorService.notificar(TipoNotificacao.EMAIL, "Ola mundo");
-        Mockito.verify(notificadorEmail).enviarNotificacaoEmail("Ola mundo");
-        Mockito.verifyNoInteractions(notificadorSMS);
+    void deveraDelegarAMensagemAoNotificadorDeEmail() {
+        Mockito.when(notificadorFactory.criarNotificador(TipoNotificacao.EMAIL)).thenReturn(notificador);
+        underTest.notificar(TipoNotificacao.EMAIL, "Ola mundo");
+        Mockito.verify(notificador).notificar("Ola mundo");
     }
 
     @Test
-    void deveraEnviarNotificacaoPorSMS() {
-        notificadorService.notificar(TipoNotificacao.SMS, "Ola mundo");
-        Mockito.verify(notificadorSMS).enviarNotificacaoSMS("Ola mundo");
-        Mockito.verifyNoInteractions(notificadorEmail);
+    void deveraDelegarAMensagemAoNotificadorDeSMS() {
+        Mockito.when(notificadorFactory.criarNotificador(TipoNotificacao.SMS)).thenReturn(notificador);
+        underTest.notificar(TipoNotificacao.SMS, "Ola mundo");
+        Mockito.verify(notificador).notificar("Ola mundo");
+    }
+
+    @Test
+    void deveraPropagarOErroQuandoAFactoryNaoResolveOTipo() {
+        Mockito.when(notificadorFactory.criarNotificador(TipoNotificacao.SMS))
+                .thenThrow(new IllegalArgumentException("Nenhum notificador para o tipo SMS"));
+
+        assertThatThrownBy(() -> underTest.notificar(TipoNotificacao.SMS, "Ola mundo"))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        Mockito.verifyNoInteractions(notificador);
     }
 }
+

@@ -3,9 +3,15 @@ package com.design.pattenrs.adrianorabello.factory;
 import org.springframework.stereotype.Component;
 
 @Component
-public class NotificadorSMS {
+public class NotificadorSMS implements Notificador {
 
-    public void enviarNotificacaoSMS(String mensagem) {
+    @Override
+    public void notificar(String mensagem) {
         System.out.println("Enviando notificação por SMS: " + mensagem);
+    }
+
+    @Override
+    public TipoNotificacao tipo() {
+        return TipoNotificacao.SMS;
     }
 }
