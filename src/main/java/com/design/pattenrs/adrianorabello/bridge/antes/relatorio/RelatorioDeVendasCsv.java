@@ -1,0 +1,26 @@
+package com.design.pattenrs.adrianorabello.bridge.antes.relatorio;
+
+import com.design.pattenrs.adrianorabello.bridge.antes.domain.Venda;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class RelatorioDeVendasCsv extends RelatorioDeVendas {
+
+    public RelatorioDeVendasCsv(List<Venda> vendas) {
+        super(vendas);
+    }
+
+    @Override
+    public String gerar() {
+        // DOR: regras de CSV (prefixo "#", separador ";") repetidas em RelatorioDeEstoqueCsv.
+        List<String> saida = new ArrayList<>();
+        saida.add("# Relatório de Vendas");
+        saida.add("Produto;Quantidade;Total");
+        for (Venda venda : vendas) {
+            saida.add(venda.produto() + ";" + venda.quantidade() + ";" + venda.total().toPlainString());
+        }
+        saida.add("# Total geral: " + totalGeral().toPlainString());
+        return String.join("\n", saida);
+    }
+}
